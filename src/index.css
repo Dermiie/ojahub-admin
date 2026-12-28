@@ -1,9 +1,9 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
-@import 'shadcn/tailwind.css';
-@import '@fontsource-variable/inter';
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/inter";
 /* Figma uses DM Sans everywhere — install with: npm i @fontsource-variable/dm-sans */
-@import '@fontsource-variable/dm-sans';
+@import "@fontsource-variable/dm-sans";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -17,8 +17,11 @@
    ========================================================================== */
 @theme {
   /* ---- Font ---- */
-  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
+
+  /* Admin top bar. Sampled by eye from the designs: confirm the hex in Figma */
+  --color-header: #12432a;
 
   /* ---- Primary (Figma: primary/*) ----
        bg-primary-base · bg-primary-hover · bg-primary-active · bg-primary-light · bg-primary-subtle */
@@ -294,7 +297,7 @@
     @apply bg-background text-foreground;
   }
   button:not(:disabled),
-  [role='button']:not(:disabled) {
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
   html {

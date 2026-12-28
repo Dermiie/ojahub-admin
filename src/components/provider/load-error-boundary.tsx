@@ -29,13 +29,13 @@ export default function LoadErrorBoundary() {
   const error = useRouteError();
   const revalidator = useRevalidator();
 
-  if (!isTemporaryApiError(error)) return <ErrorBoundary />;
+  if (!isTemporaryApiError(error)) return <ErrorBoundary inLayout />;
 
   const { message } = parseApiError(error);
   const isRetrying = revalidator.state === 'loading';
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-background-main px-6 text-center">
+    <main className="flex min-h-[60vh] flex-col items-center justify-center gap-4 bg-background-main px-6 text-center">
       <span
         aria-hidden="true"
         className="grid size-14 place-items-center rounded-full bg-primary-subtle text-primary-base"
