@@ -1,9 +1,13 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { Link, NavLink, Outlet, useParams, useSearchParams } from 'react-router';
-import { cn } from '@/lib/utils';
+import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
+import StatusBadge from '@/components/status-badge';
+import { formatDate } from '@/lib/dateAndTime';
+import { cn, getInitials } from '@/lib/utils';
+import { useTrader } from '../data';
+import { STATUS } from '../status';
+import { useTraderDetails } from '../details';
 import TurnOnPlanDialog from './components/turn-on-plan-dialog';
 import AccountDialog from './components/account-dialog';
-import EndPlanDialog from './components/end-plan-dialog';
 import RestoreDialog from './components/restore-dialog';
 import SuspendDialog from './components/suspend-dialog';
 
@@ -18,9 +22,20 @@ const TABS = [
 
 export default function TraderLayout() {
   const { traderId } = useParams();
-  // TODO: use the real trader. Until then, preview with ?status=active, trial, ended, suspended or manual
-  const status = useSearchParams()[0].get('status') ?? 'active';
-  const name = `Trader ${traderId}`;
+  const trader = useTrader(traderId);
+  const info = useTraderDetails(traderId ?? '');
+  const { pathname } = useLocation();
+  // the overview tab has no path of its own, so "not found" means overview
+  const activeTab = Math.max(0, TABS.findIndex((t) => pathname.endsWith(`/${t.to}`)));
+
+  if (!trader) {
+    return (
+      <p className="py-16 text-center">
+        Trader not found. <Link to="/traders" className="underline">Back to traders</Link>
+      </p>
+    );
+  }
+  const { business: name, status } = trader;
 
   return (
     <div className="space-y-6">
@@ -30,40 +45,52 @@ export default function TraderLayout() {
           Traders
         </Link>
         <ChevronRight className="size-4 text-text-tertiary" aria-hidden="true" />
-        {/* TODO: business name */}
-        <span aria-current="page">{traderId}</span>
+        <span aria-current="page">{name}</span>
       </nav>
 
-      {/* TODO: avatar, status badges and the other action buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-h3-bold">Trader {traderId}</h1>
+      <div className="flex flex-wrap items-center gap-4">
+        <span aria-hidden="true" className="grid size-16 place-items-center rounded-2xl bg-secondary-light text-h5-bold text-secondary-active">
+          {getInitials(name).slice(0, 2)}
+        </span>
+        <div className="mr-auto">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="text-h3-bold">{name}</h1>
+            <StatusBadge {...STATUS[status]} />
+            <StatusBadge tone="grey" label={trader.manual ? `${trader.plan} · turned on by hand` : trader.plan} />
+          </div>
+          <p className="text-b2-regular text-text-secondary">
+            {trader.market}. On OjaHub since {formatDate(trader.joined)}
+          </p>
+        </div>
         <div className="flex flex-wrap gap-3">
-          <AccountDialog name={name} email="trader@example.com" phone="0800 000 0000" verified />
+          <AccountDialog name={name} email={trader.email} phone={trader.phone} verified lastSignIn={info.lastSignIn} />
           {(status === 'trial' || status === 'ended') && <TurnOnPlanDialog name={name} onTrial={status === 'trial'} />}
-          {status === 'suspended' && <RestoreDialog name={name} plan="Monthly" />}
-          {(status === 'active' || status === 'manual') && <SuspendDialog name={name} />}
-          {/* TODO: move to the Plan card on the overview tab */}
-          {status === 'manual' && <EndPlanDialog name={name} />}
+          {status === 'suspended' && <RestoreDialog name={name} plan={trader.plan} owner={trader.owner} since={info.suspension?.since} reason={info.suspension?.reason} />}
+          {status === 'active' && <SuspendDialog name={name} />}
         </div>
       </div>
 
-      <nav aria-label="Trader sections" className="flex gap-2 overflow-x-auto border-b border-border-subtle">
-        {TABS.map(({ to, label, end }) => (
-          <NavLink
-            key={label}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              cn(
-                '-mb-px border-b-2 px-3.5 py-3 text-b1-medium',
-                isActive ? 'border-primary-base text-text-primary' : 'border-transparent text-text-secondary',
-              )
-            }
-          >
-            {label}
-          </NavLink>
-        ))}
-      </nav>
+      <div className="border-b border-border-subtle">
+        <nav aria-label="Trader sections" className="relative grid w-full grid-cols-5 sm:w-[34rem]">
+          {TABS.map(({ to, label, end }) => (
+            <NavLink
+              key={label}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                cn('py-3 text-center text-b3-medium sm:text-b1-medium', isActive ? 'text-text-primary' : 'text-text-secondary')
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+          <span
+            aria-hidden="true"
+            className="absolute bottom-0 left-0 h-0.5 w-1/5 bg-primary-base transition-transform duration-300 motion-reduce:transition-none"
+            style={{ transform: `translateX(${activeTab * 100}%)` }}
+          />
+        </nav>
+      </div>
 
       <Outlet />
     </div>

@@ -1,3 +1,4 @@
+import { Power } from 'lucide-react';
 import { Dialog } from '@base-ui/react/dialog';
 import { useState } from 'react';
 import { formatDate } from '@/lib/dateAndTime';
@@ -30,7 +31,7 @@ export default function TurnOnPlanDialog({ name, onTrial, onConfirm, onExtendTri
   const [start, setStart] = useState(() => new Date().toISOString().slice(0, 10));
 
   return (
-    <DialogShell trigger="Turn on plan" triggerClass={primary} title="Turn on a plan by hand" description="For traders who paid outside the app." onSubmit={onConfirm}>
+    <DialogShell trigger={<><Power className="size-4" aria-hidden="true" />Turn on plan</>} triggerClass={`${primary} inline-flex items-center gap-2`} title="Turn on a plan by hand" description="For traders who paid outside the app." onSubmit={onConfirm}>
       <p className="rounded-2xl bg-background-card p-4 text-b2-medium">{name}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-b2-medium">
