@@ -1,10 +1,11 @@
+import { CircleStop } from 'lucide-react';
 import { Dialog } from '@base-ui/react/dialog';
 import DialogShell from './dialog-shell';
 import { danger, outline, primary, redBox } from './styles';
 
 export default function EndPlanDialog({ name, onConfirm }: { name: string; onConfirm?: () => void }) {
   return (
-    <DialogShell trigger="End plan now" triggerClass={danger} title={`End ${name}’s plan now?`} description="For a plan turned on by mistake, or when the money never arrived." onSubmit={onConfirm}>
+    <DialogShell trigger={<><CircleStop className="size-4" aria-hidden="true" />End plan now</>} triggerClass={`${danger} inline-flex items-center gap-2`} title={`End ${name}’s plan now?`} description="For a plan turned on by mistake, or when the money never arrived." onSubmit={onConfirm}>
       <div className={redBox}>
         <p className="font-bold">Once ended, {name}:</p>
         <p>goes to view-only straight away</p>

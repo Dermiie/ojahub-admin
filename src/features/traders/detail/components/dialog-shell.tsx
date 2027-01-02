@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 interface Props {
-  trigger: string;
+  trigger: ReactNode;
   triggerClass: string;
   title: string;
   description: string;

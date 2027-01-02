@@ -1,10 +1,11 @@
+import { Ban } from 'lucide-react';
 import { Dialog } from '@base-ui/react/dialog';
 import DialogShell from './dialog-shell';
 import { danger, field, outline, redBox } from './styles';
 
 export default function SuspendDialog({ name, onConfirm }: { name: string; onConfirm?: (data: FormData) => void }) {
   return (
-    <DialogShell trigger="Suspend" triggerClass={danger} title={`Suspend ${name}?`} description="You can reactivate them at any time." onSubmit={onConfirm}>
+    <DialogShell trigger={<><Ban className="size-4" aria-hidden="true" />Suspend</>} triggerClass={`${danger} inline-flex items-center gap-2`} title={`Suspend ${name}?`} description="You can reactivate them at any time." onSubmit={onConfirm}>
       <label className="block text-b2-medium">
         Reason
         <select name="reason" required defaultValue="" className={field}>

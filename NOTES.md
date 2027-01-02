@@ -2,47 +2,51 @@
 
 ## Done
 - Admin layout (top bar) and routes
-- Trader tabs, with "coming soon" for Messages and Notes
-- Turn on plan dialog shell, with "Give 7 more days"
+- Traders directory: sliding status filter, search, Market, export, pagination
+- Trader header: status badges and action buttons with icons
+- Trader tabs with sliding underline
+- Trader overview: normal, trial, suspended, plan-ended and turned-on-by-hand states
+- Phone "verified" label on the overview
+- Money tab (with payment filters) and Activity tab
+- Dialogs (screens only): suspend, restore, account, turn on plan, end plan
+- Account dialog: verified badge, last sign-in time and device, icons
+- Restore dialog: trader summary (name, suspension date, reason, days ago)
+- Messages and Notes tabs: "coming soon"
 
-## Work split (paths are inside src/)
-- Loading, empty, error and success states (each owner)
+All trader screens use **sample data**.
 
+## Teammate (paths are inside src/)
 1. Authentication
    - Login page: features/auth/login
-   - Route guards (guestLoader, adminLoader, not created yet): routes
-   - Show the signed-in admin's name (hardcoded for now): components/layout/admin-header
-   - Sign out (call logout endpoint, clear query cache, go to /login): components/layout/admin-header
+   - Route guards (guestLoader, adminLoader): routes
+   - Signed-in admin's name and sign out: components/layout/admin-header
 
-2. Overview and search
-   - Admin overview: features/overview
-   - Search dialog, results, empty state, Ctrl/⌘+K: components/layout/search-dialog.tsx (new)
-   - Dashboard links with URL filters
+2. Admin overview and search (confirm who takes search)
+   - Overview: features/overview
+   - "Needs you": use the first version
+   - Search dialog and Ctrl/⌘+K: components/layout/search-dialog.tsx
+   - Dashboard links to the directory, e.g. /traders?status=trial
+   - Reuse status-badge.tsx and stat-card.tsx from components/
 
-3. Traders directory
-   - features/traders/index.tsx
-   - filters, search, Market, export, pagination
-   - Dashboard links with URL filters
+## TeamLead, when the APIs are ready
+- Replace the sample data in features/traders: data.ts, details.ts, money-activity.ts
+- Connect the dialog actions, including "Give 7 more days"
+- Add loading, error and success states
+- Move directory search, filters, pagination and totals to the API if the backend handles them
 
-4. Trader profile
-   - Name, badges and action buttons: features/traders/detail/layout.tsx
-   - Overview tab, including trial, suspended and plan-ended states: features/traders/detail/overview
+## To send the backend team
+- types.ts, data.ts, details.ts, money-activity.ts
+- Confirm field names, statuses, suspend reasons and payment methods
+- Fields needed include: last active, trial days left, phone verified, last sign-in
 
-5. Trader dialogs
-   - Suspend, restore, account, turn on plan (finish it), end plan: features/traders/detail/components
+## Not built yet
+- Add note and Read message buttons
+- "Worth a call" tip on the trial overview
+- Month-on-month change under "Received last 30 days"
+<!-- - Shorten the overview amount (₦4,820,000 to ₦4.82m) to match the design -->
+- Mobile designs (none provided)
 
-6. Money and Activity
-   - features/traders/detail/money (payment filters)
-   - features/traders/detail/activity
-
-   7. Shared pieces
-   - Stat cards, status badges, tables, avatars: components/
-   - Trader types and API calls: agree with backend first
-
-   ## Questions for design/backend
-- How is a suspended trader restored?
+## Questions for design/backend
+- Suspended trader: "Restore trader" (current) or "Turn on plan"?
 - Is there a /verify step for admin login?
-- Payouts or direct payments?
-- Which "Needs you" list is final?
-- Are Add note, WhatsApp and Read message in this release?
-- Where does the admin's title come from?
+- Are Add note, WhatsApp (built) and Read message in this release?
