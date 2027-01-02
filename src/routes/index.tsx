@@ -1,9 +1,8 @@
-import type { ComponentType } from 'react';
-import { createBrowserRouter } from 'react-router';
-import AdminLayout from '@/components/layout/admin-layout';
-import ErrorBoundary from '@/components/provider/error-boundary';
-import LoadErrorBoundary from '@/components/provider/load-error-boundary';
-
+import type { ComponentType } from "react";
+import { createBrowserRouter } from "react-router";
+import AdminLayout from "@/components/layout/admin-layout";
+import ErrorBoundary from "@/components/provider/error-boundary";
+import LoadErrorBoundary from "@/components/provider/load-error-boundary";
 
 // Pages load only when opened (lazy), the same way as the trader app.
 const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
@@ -14,9 +13,18 @@ const page = (load: () => Promise<{ default: ComponentType }>) => async () => ({
 const router = createBrowserRouter([
   {
     ErrorBoundary,
-      HydrateFallback: () => null,
+    HydrateFallback: () => null,
     children: [
-      { path: 'login', lazy: page(() => import('@/features/auth/login')) },
+      {
+        path: "login",
+        children: [
+          { index: true, lazy: page(() => import("@/features/auth/login")) },
+          {
+            path: "verify-admin",
+            lazy: page(() => import("@/features/auth/login/verify-admin")),
+          },
+        ],
+      },
       {
         Component: AdminLayout,
         children: [
@@ -24,17 +32,41 @@ const router = createBrowserRouter([
             // Inside the layout, so the header stays when a page fails
             ErrorBoundary: LoadErrorBoundary,
             children: [
-              { index: true, lazy: page(() => import('@/features/overview')) },
-              { path: 'traders', lazy: page(() => import('@/features/traders')) },
+              { index: true, lazy: page(() => import("@/features/overview")) },
               {
-                path: 'traders/:traderId',
-                lazy: page(() => import('@/features/traders/detail/layout')),
+                path: "traders",
+                lazy: page(() => import("@/features/traders")),
+              },
+              {
+                path: "traders/:traderId",
+                lazy: page(() => import("@/features/traders/detail/layout")),
                 children: [
-                  { index: true, lazy: page(() => import('@/features/traders/detail/overview')) },
-                  { path: 'money', lazy: page(() => import('@/features/traders/detail/money')) },
-                  { path: 'activity', lazy: page(() => import('@/features/traders/detail/activity')) },
-                  { path: 'messages', lazy: page(() => import('@/features/traders/detail/messages')) },
-                  { path: 'notes', lazy: page(() => import('@/features/traders/detail/notes')) },
+                  {
+                    index: true,
+                    lazy: page(
+                      () => import("@/features/traders/detail/overview"),
+                    ),
+                  },
+                  {
+                    path: "money",
+                    lazy: page(() => import("@/features/traders/detail/money")),
+                  },
+                  {
+                    path: "activity",
+                    lazy: page(
+                      () => import("@/features/traders/detail/activity"),
+                    ),
+                  },
+                  {
+                    path: "messages",
+                    lazy: page(
+                      () => import("@/features/traders/detail/messages"),
+                    ),
+                  },
+                  {
+                    path: "notes",
+                    lazy: page(() => import("@/features/traders/detail/notes")),
+                  },
                 ],
               },
             ],
