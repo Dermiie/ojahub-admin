@@ -12,7 +12,7 @@ const focus = 'focus-visible:outline-2 focus-visible:outline-white';
 
 export default function AdminHeader() {
   // TODO (task 5): use the signed-in admin from adminLoader
-  const admin = { name: 'Tolu Adebayo', role: 'Founder', initials: 'TA' };
+  const admin = { name: 'Tolu Adebayo', role: 'Admin', initials: 'TA' };
 
   return (
     <header className="bg-header text-text-inverse">
